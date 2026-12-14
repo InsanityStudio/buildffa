@@ -1,0 +1,15 @@
+# GitHub repository in "owner/repo" format
+repo: "InsanityStudio/buildffa"
+
+# Branch to download files from
+branch: "main"
+
+# Files to sync from GitHub to the server directory.
+# Stored as a list of remote/local objects so dots in filenames do not split YAML keys.
+files:
+  - remote: "scripts/buildffa.sk"
+    local: "plugins/Skript/scripts/buildffa.sk"
+
+# Console commands to execute on the main thread after a successful sync
+post-sync-commands:
+  - "sk reload buildffa"

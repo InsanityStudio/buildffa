@@ -1,0 +1,161 @@
+# BuildFFA Skript
+# Flat world (Y = -60), build height capped at Y > 0
+# Commands:
+#   /setffaspawn                 (op / buildffa.admin) - Set the BuildFFA spawn location
+#   /setspawnarea <x> <y> <z>    (op / buildffa.admin) - Set spawn protection box (default 5x5x5, centered on X/Z, Y from -1 to <y>)
+#   /kit                         - Refresh your BuildFFA kit while inside the spawn area
+
+on load:
+    if {buildffa::spawnarea::x} is not set:
+        set {buildffa::spawnarea::x} to 5
+    if {buildffa::spawnarea::y} is not set:
+        set {buildffa::spawnarea::y} to 5
+    if {buildffa::spawnarea::z} is not set:
+        set {buildffa::spawnarea::z} to 5
+
+function isInSpawn(loc: location) :: boolean:
+    if {buildffa::spawn} is not set:
+        return false
+    if world of {_loc} is not world of {buildffa::spawn}:
+        return false
+    set {_sx} to {buildffa::spawnarea::x}
+    if {_sx} is not set:
+        set {_sx} to 5
+    set {_sy} to {buildffa::spawnarea::y}
+    if {_sy} is not set:
+        set {_sy} to 5
+    set {_sz} to {buildffa::spawnarea::z}
+    if {_sz} is not set:
+        set {_sz} to 5
+    set {_dx} to abs(x-coord of {_loc} - x-coord of {buildffa::spawn})
+    set {_dz} to abs(z-coord of {_loc} - z-coord of {buildffa::spawn})
+    set {_dy} to y-coord of {_loc} - y-coord of {buildffa::spawn}
+    if {_dx} <= ({_sx} / 2):
+        if {_dz} <= ({_sz} / 2):
+            if {_dy} >= -1:
+                if {_dy} <= {_sy}:
+                    return true
+    return false
+
+function giveFFAKit(p: player):
+    clear {_p}'s inventory
+    heal {_p}
+    set food level of {_p} to 10
+    clear all potion effects of {_p}
+    set {_p}'s helmet to unbreakable iron helmet
+    set {_p}'s chestplate to unbreakable iron chestplate
+    set {_p}'s leggings to unbreakable iron leggings
+    set {_p}'s boots to unbreakable iron boots
+    set slot 0 of {_p}'s inventory to unbreakable iron sword
+    set slot 1 of {_p}'s inventory to unbreakable shears of efficiency 2
+    set {_wools::*} to white wool, orange wool, magenta wool, light blue wool, yellow wool, lime wool, pink wool, gray wool, light gray wool, cyan wool, purple wool, blue wool, brown wool, green wool, red wool and black wool
+    set {_wool} to random element out of {_wools::*}
+    set slot 2 of {_p}'s inventory to 64 of {_wool}
+
+command /setffaspawn:
+    permission: buildffa.admin
+    permission message: &cYou do not have permission to use this command.
+    trigger:
+        set {buildffa::spawn} to location of player
+        send "&aBuildFFA spawn set to your current location." to player
+
+command /setspawnarea <number> <number> <number>:
+    permission: buildffa.admin
+    permission message: &cYou do not have permission to use this command.
+    usage: &cUsage: /setspawnarea <x> <y> <z>
+    trigger:
+        if arg-1 <= 0:
+            send "&cX size must be greater than 0." to player
+            stop
+        if arg-2 < 0:
+            send "&cY height must be 0 or greater." to player
+            stop
+        if arg-3 <= 0:
+            send "&cZ size must be greater than 0." to player
+            stop
+        set {buildffa::spawnarea::x} to arg-1
+        set {buildffa::spawnarea::y} to arg-2
+        set {buildffa::spawnarea::z} to arg-3
+        send "&aSpawn protection area set to &e%arg-1%&ax&e%arg-2%&ax&e%arg-3% &7(centered on X/Z, Y from -1 to +%arg-2%)." to player
+
+command /kit:
+    trigger:
+        if {buildffa::spawn} is set:
+            if isInSpawn(location of player) is false:
+                send "&cYou can only refresh your kit while at spawn!" to player
+                stop
+        giveFFAKit(player)
+        send "&aYour BuildFFA kit has been refreshed!" to player
+
+on join:
+    if {buildffa::spawn} is set:
+        teleport player to {buildffa::spawn}
+    giveFFAKit(player)
+
+on respawn:
+    if {buildffa::spawn} is set:
+        set respawn location to {buildffa::spawn}
+    wait 1 tick
+    giveFFAKit(player)
+
+on place:
+    if gamemode of player is creative:
+        stop
+    if isInSpawn(location of event-block) is true:
+        cancel event
+        stop
+    if y-coord of event-block > 0:
+        cancel event
+        send action bar "&cBuild height limit reached (Y = 0)!" to player
+        stop
+    if event-block is any wool:
+        if player's tool is any wool:
+            set {_slot} to index of player's current hotbar slot
+            set {_type} to type of player's tool
+            wait 1 tick
+            if slot {_slot} of player's inventory is {_type}:
+                set slot {_slot} of player's inventory to 64 of {_type}
+            else if slot {_slot} of player's inventory is air:
+                set slot {_slot} of player's inventory to 64 of {_type}
+        else if player's offhand tool is any wool:
+            set {_type} to type of player's offhand tool
+            wait 1 tick
+            if player's offhand tool is {_type}:
+                set player's offhand tool to 64 of {_type}
+            else if player's offhand tool is air:
+                set player's offhand tool to 64 of {_type}
+
+on break:
+    if gamemode of player is creative:
+        stop
+    if isInSpawn(location of event-block) is true:
+        cancel event
+        stop
+    if event-block is not any wool:
+        cancel event
+        stop
+    cancel drops
+
+on damage of player:
+    if isInSpawn(location of victim) is true:
+        cancel event
+        stop
+    if attacker is a player:
+        if isInSpawn(location of attacker) is true:
+            cancel event
+            stop
+
+on death of player:
+    clear drops
+    if attacker is a player:
+        if attacker is not victim:
+            heal attacker
+            set food level of attacker to 10
+
+on drop:
+    if gamemode of player is not creative:
+        cancel event
+
+on hunger meter change:
+    cancel event
+    set food level of player to 10
