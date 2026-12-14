@@ -111,14 +111,14 @@ on place:
             set {_slot} to index of player's current hotbar slot
             set {_type} to type of player's tool
             wait 1 tick
-            if slot {_slot} of player's inventory is {_type}:
+            if type of slot {_slot} of player's inventory is {_type}:
                 set slot {_slot} of player's inventory to 64 of {_type}
             else if slot {_slot} of player's inventory is air:
                 set slot {_slot} of player's inventory to 64 of {_type}
         else if {buildffa::wools::*} contains type of player's offhand tool:
             set {_type} to type of player's offhand tool
             wait 1 tick
-            if player's offhand tool is {_type}:
+            if type of player's offhand tool is {_type}:
                 set player's offhand tool to 64 of {_type}
             else if player's offhand tool is air:
                 set player's offhand tool to 64 of {_type}
