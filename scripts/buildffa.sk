@@ -106,22 +106,21 @@ on place:
         cancel event
         send action bar "&cBuild height limit reached (Y = 0)!" to player
         stop
-    if {buildffa::wools::*} contains type of event-block:
-        if {buildffa::wools::*} contains type of player's tool:
+    if "%type of event-block%" contains "wool":
+        set {_wool} to type of event-block
+        if "%player's tool%" contains "wool":
             set {_slot} to index of player's current hotbar slot
-            set {_type} to type of player's tool
             wait 1 tick
-            if type of slot {_slot} of player's inventory is {_type}:
-                set slot {_slot} of player's inventory to 64 of {_type}
+            if "%slot {_slot} of player's inventory%" contains "wool":
+                set slot {_slot} of player's inventory to 64 of {_wool}
             else if slot {_slot} of player's inventory is air:
-                set slot {_slot} of player's inventory to 64 of {_type}
-        else if {buildffa::wools::*} contains type of player's offhand tool:
-            set {_type} to type of player's offhand tool
+                set slot {_slot} of player's inventory to 64 of {_wool}
+        else if "%player's offhand tool%" contains "wool":
             wait 1 tick
-            if type of player's offhand tool is {_type}:
-                set player's offhand tool to 64 of {_type}
+            if "%player's offhand tool%" contains "wool":
+                set player's offhand tool to 64 of {_wool}
             else if player's offhand tool is air:
-                set player's offhand tool to 64 of {_type}
+                set player's offhand tool to 64 of {_wool}
 
 on break:
     if gamemode of player is creative:
@@ -129,7 +128,7 @@ on break:
     if isInSpawn(location of event-block) is true:
         cancel event
         stop
-    if {buildffa::wools::*} does not contain type of event-block:
+    if "%type of event-block%" does not contain "wool":
         cancel event
         stop
     cancel drops
