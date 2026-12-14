@@ -12,6 +12,7 @@ on load:
         set {buildffa::spawnarea::y} to 5
     if {buildffa::spawnarea::z} is not set:
         set {buildffa::spawnarea::z} to 5
+    set {buildffa::wools::*} to white wool, orange wool, magenta wool, light blue wool, yellow wool, lime wool, pink wool, gray wool, light gray wool, cyan wool, purple wool, blue wool, brown wool, green wool, red wool and black wool
 
 function isInSpawn(loc: location) :: boolean:
     if {buildffa::spawn} is not set:
@@ -41,27 +42,24 @@ function giveFFAKit(p: player):
     clear {_p}'s inventory
     heal {_p}
     set food level of {_p} to 10
-    clear all potion effects of {_p}
+    clear potion effects of {_p}
     set {_p}'s helmet to unbreakable iron helmet
     set {_p}'s chestplate to unbreakable iron chestplate
     set {_p}'s leggings to unbreakable iron leggings
     set {_p}'s boots to unbreakable iron boots
     set slot 0 of {_p}'s inventory to unbreakable iron sword
     set slot 1 of {_p}'s inventory to unbreakable shears of efficiency 2
-    set {_wools::*} to white wool, orange wool, magenta wool, light blue wool, yellow wool, lime wool, pink wool, gray wool, light gray wool, cyan wool, purple wool, blue wool, brown wool, green wool, red wool and black wool
-    set {_wool} to random element out of {_wools::*}
+    set {_wool} to random element out of {buildffa::wools::*}
     set slot 2 of {_p}'s inventory to 64 of {_wool}
 
 command /setffaspawn:
     permission: buildffa.admin
-    permission message: &cYou do not have permission to use this command.
     trigger:
         set {buildffa::spawn} to location of player
         send "&aBuildFFA spawn set to your current location." to player
 
 command /setspawnarea <number> <number> <number>:
     permission: buildffa.admin
-    permission message: &cYou do not have permission to use this command.
     usage: &cUsage: /setspawnarea <x> <y> <z>
     trigger:
         if arg-1 <= 0:
@@ -108,8 +106,8 @@ on place:
         cancel event
         send action bar "&cBuild height limit reached (Y = 0)!" to player
         stop
-    if event-block is any wool:
-        if player's tool is any wool:
+    if {buildffa::wools::*} contains type of event-block:
+        if {buildffa::wools::*} contains type of player's tool:
             set {_slot} to index of player's current hotbar slot
             set {_type} to type of player's tool
             wait 1 tick
@@ -117,7 +115,7 @@ on place:
                 set slot {_slot} of player's inventory to 64 of {_type}
             else if slot {_slot} of player's inventory is air:
                 set slot {_slot} of player's inventory to 64 of {_type}
-        else if player's offhand tool is any wool:
+        else if {buildffa::wools::*} contains type of player's offhand tool:
             set {_type} to type of player's offhand tool
             wait 1 tick
             if player's offhand tool is {_type}:
@@ -131,7 +129,7 @@ on break:
     if isInSpawn(location of event-block) is true:
         cancel event
         stop
-    if event-block is not any wool:
+    if {buildffa::wools::*} does not contain type of event-block:
         cancel event
         stop
     cancel drops
